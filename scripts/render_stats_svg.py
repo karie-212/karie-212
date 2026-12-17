@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
 Render a minimal streak card from data/contributions.json as a terminal-window
-SVG: three number tiles (no captions) and a large monthly-contributions bar chart.
+SVG: three number tiles and a large monthly-contributions bar chart.
 
-Canvas is 840 x 640; change H below to make the card taller or shorter.
+Canvas is 840 x 660; change H below to make the card taller or shorter.
 Count-up is a stack of pre-rendered frames toggled with SMIL <set>, since GitHub
 runs SMIL/CSS inside <img> SVGs but never JS.
 
@@ -27,13 +27,13 @@ INK = "#e6edf3"
 GREEN = "#39d353"
 BAR = "#26a641"
 
-W, H = 840, 640                      # lower H = shorter chart (was 880)
+W, H = 840, 660                      # lower H = shorter chart
 PAD = 20
 TITLEBAR_H = 30
 COLS = 3
 GAP = 16
 TILE_W = (W - PAD * 2 - GAP * (COLS - 1)) / COLS
-TILE_H = 120
+TILE_H = 140
 TILES_TOP = TITLEBAR_H + PAD + 4
 CHART_TOP = TILES_TOP + TILE_H + GAP
 
@@ -46,14 +46,23 @@ BAR_START = TILE_STAGGER * COLS + 0.4
 BAR_STAGGER = 0.06
 BAR_DUR = 0.6
 
+def short(d):
+    d = datetime.date.fromisoformat(d)
+    return f"{d:%b} {d.day}"   # portable "%b %-d" (no %-d on windows)
+
+
+def span(s):
+    return f'{short(s["start"])} – {short(s["end"])}' if s["length"] else "—"
+
+
 data = json.load(open(SRC))
 cur, lng = data["current_streak"], data["longest_streak"]
 
-# (label, value, suffix, accent)
+# (label, value, suffix, caption, accent)
 tiles = [
-    ("streak", cur["length"], "d", GREEN),
-    ("best", lng["length"], "d", INK),
-    ("total", data["total_contributions"], "", INK),
+    ("$ current streak", cur["length"], " days", span(cur), GREEN),
+    ("$ longest streak", lng["length"], " days", span(lng), INK),
+    ("$ contributions", data["total_contributions"], "", "in the last year", INK),
 ]
 
 
@@ -81,7 +90,7 @@ for i, dot in enumerate(["#ff5f56", "#ffbd2e", "#27c93f"]):
     parts.append(f'<circle cx="{PAD + i*16}" cy="{TITLEBAR_H/2}" r="5" fill="{dot}"/>')
 
 # ---- number tiles (label + number only) ------------------------------------
-for i, (label, value, suffix, accent) in enumerate(tiles):
+for i, (label, value, suffix, caption, accent) in enumerate(tiles):
     x = PAD + i * (TILE_W + GAP)
     y = TILES_TOP
     start = i * TILE_STAGGER
@@ -90,10 +99,10 @@ for i, (label, value, suffix, accent) in enumerate(tiles):
     parts.append(f'<g class="t" style="animation-delay:{start:.2f}s">')
     parts.append(f'<rect x="{x:.1f}" y="{y}" width="{TILE_W:.1f}" height="{TILE_H}" rx="10" '
                  f'fill="{TILE}" stroke="{FRAME}"/>')
-    parts.append(f'<text x="{x+24:.1f}" y="{y+38}" fill="{MUTED}" font-size="20">{label}</text>')
+    parts.append(f'<text x="{x+24:.1f}" y="{y+36}" fill="{MUTED}" font-size="20">{label}</text>')
 
     # count-up frames: ease-out so it decelerates into the real number
-    num_y = y + 92
+    num_y = y + 88
     for k in range(1, FRAMES + 1):
         p = k / FRAMES
         v = value * (1 - (1 - p) ** 3)
@@ -107,6 +116,7 @@ for i, (label, value, suffix, accent) in enumerate(tiles):
             f'{fmt(v, value)}<tspan font-size="24" font-weight="400" fill="{MUTED}">{suffix}</tspan>'
             f'{anim}</text>'
         )
+    parts.append(f'<text x="{x+24:.1f}" y="{y+120}" fill="{MUTED}" font-size="18">{caption}</text>')
     parts.append('</g>')
 
 # ---- monthly bars ----------------------------------------------------------
