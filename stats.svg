@@ -1,65 +1,50 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="860" height="176" viewBox="0 0 860 176" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="156" viewBox="0 0 860 156" fill="none">
   <defs>
     <style>
       .mono {
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
       }
-      .frame { font-size: 13px; fill: #30363D; }
-      .hdr { font-size: 12px; fill: #8B949E; }
-      .lbl { font-size: 12px; fill: #8B949E; }
-      .num { font-size: 16px; font-weight: 700; fill: #E6EDF3; }
-      .pulse {
-        fill: #E6EDF3;
-        animation: pulseGlow 2.4s ease-in-out infinite;
+      .lbl { font-size: 11px; fill: #8B949E; letter-spacing: 0.08em; }
+      .val { font-size: 28px; font-weight: 700; fill: #E6EDF3; }
+      .sub { font-size: 11px; fill: #6E7681; }
+      .streak-live {
+        fill: #F0F6FC;
+        animation: breathe 2.6s ease-in-out infinite;
       }
-      .scan {
-        animation: scanMove 3.2s linear infinite;
-      }
-      .wave1 {
+      .bar-fill {
         fill: #8B949E;
-        animation: waveShiftA 1.8s ease-in-out infinite;
+        animation: shimmer 3s ease-in-out infinite;
       }
-      .wave2 {
-        fill: #C9D1D9;
-        animation: waveShiftB 1.8s ease-in-out infinite;
-      }
-      @keyframes pulseGlow {
-        0%, 100% { opacity: 0.55; }
+      @keyframes breathe {
+        0%, 100% { opacity: 0.65; }
         50% { opacity: 1; }
       }
-      @keyframes scanMove {
-        0% { transform: translateX(0px); opacity: 0.15; }
-        50% { opacity: 0.9; }
-        100% { transform: translateX(220px); opacity: 0.15; }
-      }
-      @keyframes waveShiftA {
-        0%, 100% { opacity: 0.35; }
+      @keyframes shimmer {
+        0%, 100% { opacity: 0.55; }
         50% { opacity: 0.95; }
-      }
-      @keyframes waveShiftB {
-        0%, 100% { opacity: 0.95; }
-        50% { opacity: 0.35; }
       }
     </style>
   </defs>
 
-  <rect x="0" y="0" width="860" height="176" rx="4" fill="#161B22" stroke="#30363D" />
-  <rect x="24" y="8" width="68" height="2" rx="1" fill="#8B949E" class="scan" />
+  <rect x="0.5" y="0.5" width="859" height="155" rx="6" fill="#161B22" stroke="#30363D" />
 
-  <text x="24" y="30" class="mono hdr">$ ./streak.sh --compact</text>
-  <text x="836" y="30" text-anchor="end" class="mono wave2">~ ~ ~ LIVE ~ ~ ~</text>
+  <!-- 3 clean blocks -->
+  <line x1="286" y1="22" x2="286" y2="104" stroke="#21262D" />
+  <line x1="573" y1="22" x2="573" y2="104" stroke="#21262D" />
 
-  <text x="24" y="56" class="mono frame">+----------------------------------+</text>
-  <text x="24" y="76" class="mono frame">|  <tspan class="lbl">streak.now</tspan>   <tspan class="num pulse">    3d</tspan>        |</text>
-  <text x="24" y="96" class="mono frame">|  <tspan class="lbl">streak.max</tspan>   <tspan class="num">   53d</tspan>        |</text>
-  <text x="24" y="116" class="mono frame">|  <tspan class="lbl">commits.sum</tspan>  <tspan class="num">   312</tspan>        |</text>
-  <text x="24" y="136" class="mono frame">|  <tspan class="lbl">active.days</tspan>  <tspan class="num">  123d</tspan>        |</text>
-  <text x="24" y="156" class="mono frame">+----------------------------------+</text>
+  <text x="143" y="42" text-anchor="middle" class="mono lbl">CURRENT STREAK</text>
+  <text x="143" y="78" text-anchor="middle" class="mono val streak-live">3d</text>
+  <text x="143" y="98" text-anchor="middle" class="mono sub">active run</text>
 
-  <text x="438" y="56" class="mono frame">+---------------------------------------+</text>
-  <text x="438" y="76" class="mono frame">|  <tspan class="lbl">daemon</tspan>   : <tspan class="pulse">RUNNING</tspan>               |</text>
-  <text x="438" y="96" class="mono frame">|  <tspan class="lbl">signal</tspan>   : <tspan class="wave1">_/\_/\_/\_/\_/\_/\_/\</tspan>  |</text>
-  <text x="438" y="116" class="mono frame">|  <tspan class="lbl">cadence</tspan>  : <tspan class="wave2"># # # # # . . . . . .</tspan>  |</text>
-  <text x="438" y="136" class="mono frame">|  <tspan class="lbl">target</tspan>   : <tspan class="lbl">karie-212</tspan>             |</text>
-  <text x="438" y="156" class="mono frame">+---------------------------------------+</text>
+  <text x="430" y="42" text-anchor="middle" class="mono lbl">LONGEST STREAK</text>
+  <text x="430" y="78" text-anchor="middle" class="mono val">53d</text>
+  <text x="430" y="98" text-anchor="middle" class="mono sub">best run</text>
+
+  <text x="716" y="42" text-anchor="middle" class="mono lbl">CONTRIBUTIONS</text>
+  <text x="716" y="78" text-anchor="middle" class="mono val">312</text>
+  <text x="716" y="98" text-anchor="middle" class="mono sub">123d active</text>
+
+  <!-- Minimal streak-to-best progress track -->
+  <rect x="40" y="122" width="780" height="6" rx="3" fill="#21262D" />
+  <rect x="40" y="122" width="44" height="6" rx="3" class="bar-fill" />
 </svg>
