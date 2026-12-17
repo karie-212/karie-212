@@ -1,176 +1,153 @@
-import json
-from pathlib import Path
-
-DATA_PATH = Path("data/contributions.json")
-OUT_PATH = Path("stats.svg")
-
-
-def load_days(path: Path) -> list[tuple[str, int]]:
-    if not path.exists():
-        return []
-    raw = json.loads(path.read_text(encoding="utf-8"))
-
-    days: list[tuple[str, int]] = []
-    if isinstance(raw, list):
-        for item in raw:
-            if isinstance(item, dict) and item.get("date"):
-                count = item.get("count", item.get("contributions", 0))
-                days.append((str(item["date"]), int(count)))
-    elif isinstance(raw, dict):
-        if isinstance(raw.get("days"), list):
-            for item in raw["days"]:
-                if isinstance(item, dict) and item.get("date"):
-                    count = item.get("count", item.get("contributions", 0))
-                    days.append((str(item["date"]), int(count)))
-        else:
-            for k, v in raw.items():
-                if isinstance(v, (int, float)) and len(k) == 10 and k[4] == "-":
-                    days.append((k, int(v)))
-
-    days.sort(key=lambda x: x[0])
-    return days
-
-
-def compute_metrics(days: list[tuple[str, int]]) -> dict:
-    if not days:
-        return {"total": 0, "current": 0, "longest": 0, "active": 0}
-
-    total = sum(c for _, c in days)
-    active = sum(1 for _, c in days if c > 0)
-
-    longest = 0
-    streak = 0
-    for _, c in days:
-        if c > 0:
-            streak += 1
-            if streak > longest:
-                longest = streak
-        else:
-            streak = 0
-
-    current = 0
-    idx = len(days) - 1
-    if idx >= 0 and days[idx][1] == 0:
-        idx -= 1
-    while idx >= 0 and days[idx][1] > 0:
-        current += 1
-        idx -= 1
-
-    return {
-        "total": total,
-        "current": current,
-        "longest": longest,
-        "active": active,
-    }
-
-
-def build_svg(m: dict) -> str:
-    curr_num = str(m["current"])
-    best_str = f"{m['longest']} days"
-    total_str = f"{m['total']:,}"
-    active_str = f"{m['active']} active days"
-
-    circumference = 175.93
-    ratio = min(1.0, m["current"] / max(m["longest"], 1)) if m["longest"] > 0 else 0.0
-    target_offset = circumference * (1.0 - max(0.15, ratio)) if m["current"] > 0 else circumference
-
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="860" height="168" viewBox="0 0 860 168" fill="none">
-  <defs>
-    <style>
-      .mono {{
-        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-      }}
-      .lbl {{ font-size: 11px; fill: #8B949E; letter-spacing: 0.06em; }}
-      .lbl-green {{ font-size: 11px; font-weight: 600; fill: #3FB950; letter-spacing: 0.06em; }}
-      .val {{ font-size: 26px; font-weight: 700; fill: #E6EDF3; }}
-      .streak-val {{ font-size: 22px; font-weight: 700; fill: #F0F6FC; }}
-      .sub {{ font-size: 11px; fill: #6E7681; }}
-
-      .enter-1 {{
-        opacity: 0;
-        animation: fadeRise 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards;
-      }}
-      .enter-2 {{
-        opacity: 0;
-        animation: fadeRise 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.22s forwards;
-      }}
-      .enter-3 {{
-        opacity: 0;
-        animation: fadeRise 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.36s forwards;
-      }}
-
-      .ring-track {{ stroke: #21262D; stroke-width: 4; }}
-      .ring-arc {{
-        stroke: #3FB950;
-        stroke-width: 4;
-        stroke-linecap: round;
-        stroke-dasharray: {circumference:.2f};
-        stroke-dashoffset: {circumference:.2f};
-        animation:
-          ringFill 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards,
-          ringPulse 3s ease-in-out 1.45s infinite;
-      }}
-
-      @keyframes fadeRise {{
-        0% {{
-          opacity: 0;
-          transform: translateY(10px);
-        }}
-        100% {{
-          opacity: 1;
-          transform: translateY(0px);
-        }}
-      }}
-      @keyframes ringFill {{
-        0% {{ stroke-dashoffset: {circumference:.2f}; }}
-        100% {{ stroke-dashoffset: {target_offset:.2f}; }}
-      }}
-      @keyframes ringPulse {{
-        0%, 100% {{ opacity: 0.75; }}
-        50% {{ opacity: 1; }}
-      }}
-    </style>
-  </defs>
-
-  <rect x="0.5" y="0.5" width="859" height="167" rx="6" fill="#161B22" stroke="#30363D" />
-
-  <!-- Dividers -->
-  <line x1="260" y1="26" x2="260" y2="142" stroke="#21262D" />
-  <line x1="600" y1="26" x2="600" y2="142" stroke="#21262D" />
-
-  <!-- Left: Total Contributions -->
-  <g class="enter-1">
-    <text x="130" y="48" text-anchor="middle" class="mono lbl">TOTAL CONTRIBUTIONS</text>
-    <text x="130" y="92" text-anchor="middle" class="mono val">{total_str}</text>
-    <text x="130" y="122" text-anchor="middle" class="mono sub">{active_str}</text>
-  </g>
-
-  <!-- Center: Current Streak Ring -->
-  <g class="enter-2">
-    <circle cx="430" cy="76" r="28" class="ring-track" />
-    <circle cx="430" cy="76" r="28" class="ring-arc" transform="rotate(-90 430 76)" />
-    <text x="430" y="83" text-anchor="middle" class="mono streak-val">{curr_num}</text>
-    <text x="430" y="126" text-anchor="middle" class="mono lbl-green">CURRENT STREAK</text>
-    <text x="430" y="144" text-anchor="middle" class="mono sub">days in a row</text>
-  </g>
-
-  <!-- Right: Longest Streak -->
-  <g class="enter-3">
-    <text x="730" y="48" text-anchor="middle" class="mono lbl">LONGEST STREAK</text>
-    <text x="730" y="92" text-anchor="middle" class="mono val">{best_str}</text>
-    <text x="730" y="122" text-anchor="middle" class="mono sub">personal record</text>
-  </g>
-</svg>
+#!/usr/bin/env python3
 """
+Render a minimal streak card from data/contributions.json as a terminal-window
+SVG: three number tiles (no captions) and a large monthly-contributions bar chart.
+
+Canvas is 840 x 880 so it lines up with the portrait SVG side by side.
+Count-up is a stack of pre-rendered frames toggled with SMIL <set>, since GitHub
+runs SMIL/CSS inside <img> SVGs but never JS.
+
+    python scripts/render_stats_svg.py [data.json] [output.svg]
+"""
+import datetime
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "data", "contributions.json")
+OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "..", "stats.svg")
+
+BG = "#0d1117"
+BG2 = "#111722"
+TILE = "#161b22"
+FRAME = "#30363d"
+MUTED = "#7d8590"
+INK = "#e6edf3"
+GREEN = "#39d353"
+BAR = "#26a641"
+
+W, H = 840, 880
+PAD = 20
+TITLEBAR_H = 30
+COLS = 3
+GAP = 16
+TILE_W = (W - PAD * 2 - GAP * (COLS - 1)) / COLS
+TILE_H = 120
+TILES_TOP = TITLEBAR_H + PAD + 4
+CHART_TOP = TILES_TOP + TILE_H + GAP
+
+# timing (seconds)
+TILE_STAGGER = 0.15
+SLIDE_DUR = 0.45
+COUNT_DUR = 1.2
+FRAMES = 16
+BAR_START = TILE_STAGGER * COLS + 0.4
+BAR_STAGGER = 0.06
+BAR_DUR = 0.6
+
+data = json.load(open(SRC))
+cur, lng = data["current_streak"], data["longest_streak"]
+
+# (label, value, suffix, accent)
+tiles = [
+    ("streak", cur["length"], "d", GREEN),
+    ("best", lng["length"], "d", INK),
+    ("total", data["total_contributions"], "", INK),
+]
 
 
-def main() -> None:
-    days = load_days(DATA_PATH)
-    metrics = compute_metrics(days)
-    svg = build_svg(metrics)
-    OUT_PATH.write_text(svg, encoding="utf-8")
-    print(f"Wrote {OUT_PATH}: {metrics}")
+def fmt(v, like):
+    return f"{v:,.1f}" if isinstance(like, float) else f"{int(round(v)):,}"
 
 
-if __name__ == "__main__":
-    main()
+parts = [
+    f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
+    f'font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">',
+    '<style>'
+    f'.t{{opacity:0;animation:in {SLIDE_DUR}s ease-out both}}'
+    '@keyframes in{0%{opacity:0;transform:translateY(14px)}100%{opacity:1;transform:translateY(0)}}'
+    f'.b{{transform-box:fill-box;transform-origin:bottom;transform:scaleY(0);animation:grow {BAR_DUR}s ease-out both}}'
+    '@keyframes grow{to{transform:scaleY(1)}}'
+    '@media (prefers-reduced-motion: reduce){.t,.b{opacity:1!important;transform:none!important;animation:none!important}}'
+    '</style>',
+    f'<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">'
+    f'<stop offset="0" stop-color="{BG2}"/><stop offset="1" stop-color="{BG}"/></linearGradient></defs>',
+    f'<rect width="{W}" height="{H}" rx="12" fill="url(#bg)"/>',
+    f'<rect x="0.5" y="0.5" width="{W-1}" height="{H-1}" rx="12" fill="none" stroke="{FRAME}"/>',
+    f'<line x1="0" y1="{TITLEBAR_H}" x2="{W}" y2="{TITLEBAR_H}" stroke="{FRAME}"/>',
+]
+for i, dot in enumerate(["#ff5f56", "#ffbd2e", "#27c93f"]):
+    parts.append(f'<circle cx="{PAD + i*16}" cy="{TITLEBAR_H/2}" r="5" fill="{dot}"/>')
+parts.append(f'<text x="{W/2}" y="{TITLEBAR_H/2 + 4}" fill="{MUTED}" font-size="12" '
+             f'text-anchor="middle">karie@github: ~$ ./stats.sh</text>')
+
+# ---- number tiles (label + number only) ------------------------------------
+for i, (label, value, suffix, accent) in enumerate(tiles):
+    x = PAD + i * (TILE_W + GAP)
+    y = TILES_TOP
+    start = i * TILE_STAGGER
+    count_start = start + SLIDE_DUR * 0.6
+
+    parts.append(f'<g class="t" style="animation-delay:{start:.2f}s">')
+    parts.append(f'<rect x="{x:.1f}" y="{y}" width="{TILE_W:.1f}" height="{TILE_H}" rx="10" '
+                 f'fill="{TILE}" stroke="{FRAME}"/>')
+    parts.append(f'<text x="{x+24:.1f}" y="{y+38}" fill="{MUTED}" font-size="20">{label}</text>')
+
+    # count-up frames: ease-out so it decelerates into the real number
+    num_y = y + 92
+    for k in range(1, FRAMES + 1):
+        p = k / FRAMES
+        v = value * (1 - (1 - p) ** 3)
+        t_on = count_start + COUNT_DUR * (k - 1) / FRAMES
+        t_off = count_start + COUNT_DUR * k / FRAMES
+        anim = f'<set attributeName="opacity" to="1" begin="{t_on:.3f}s"/>'
+        if k < FRAMES:
+            anim += f'<set attributeName="opacity" to="0" begin="{t_off:.3f}s"/>'
+        parts.append(
+            f'<text x="{x+24:.1f}" y="{num_y}" opacity="0" font-size="52" font-weight="700" fill="{accent}">'
+            f'{fmt(v, value)}<tspan font-size="24" font-weight="400" fill="{MUTED}">{suffix}</tspan>'
+            f'{anim}</text>'
+        )
+    parts.append('</g>')
+
+# ---- monthly bars ----------------------------------------------------------
+monthly = data["monthly"]
+chart_x, chart_w = PAD, W - PAD * 2
+chart_h = H - PAD - CHART_TOP
+plot_top = CHART_TOP + 56
+plot_bot = CHART_TOP + chart_h - 44
+plot_l, plot_r = chart_x + 24, chart_x + chart_w - 24
+
+# panel + faint gridlines (no axis text)
+parts.append(f'<g class="t" style="animation-delay:{BAR_START - 0.3:.2f}s">')
+parts.append(f'<rect x="{chart_x}" y="{CHART_TOP}" width="{chart_w}" height="{chart_h}" rx="10" '
+             f'fill="{TILE}" stroke="{FRAME}"/>')
+for frac in (0.25, 0.5, 0.75, 1.0):
+    gy = plot_bot - (plot_bot - plot_top) * frac
+    parts.append(f'<line x1="{plot_l}" y1="{gy:.1f}" x2="{plot_r}" y2="{gy:.1f}" '
+                 f'stroke="{FRAME}" stroke-dasharray="3 6" opacity="0.7"/>')
+parts.append(f'<line x1="{plot_l}" y1="{plot_bot}" x2="{plot_r}" y2="{plot_bot}" stroke="{FRAME}"/>')
+parts.append('</g>')
+
+slot = (plot_r - plot_l) / max(len(monthly), 1)
+bar_w = slot * 0.62
+peak = max((m["total"] for m in monthly), default=0) or 1
+for i, m in enumerate(monthly):
+    h = max(2, (plot_bot - plot_top) * m["total"] / peak)
+    bx = plot_l + i * slot + (slot - bar_w) / 2
+    fill = GREEN if m["total"] == peak else BAR
+    delay = BAR_START + i * BAR_STAGGER
+    parts.append(f'<rect class="b" x="{bx:.1f}" y="{plot_bot - h:.1f}" width="{bar_w:.1f}" height="{h:.1f}" '
+                 f'rx="3" fill="{fill}" style="animation-delay:{delay:.2f}s"/>')
+    mon = datetime.date.fromisoformat(m["month"] + "-01").strftime("%b")
+    parts.append(f'<text x="{bx + bar_w/2:.1f}" y="{plot_bot + 28}" fill="{MUTED}" font-size="16" '
+                 f'text-anchor="middle">{mon}</text>')
+    if m["total"] == peak:
+        parts.append(f'<text class="t" style="animation-delay:{delay + BAR_DUR:.2f}s" x="{bx + bar_w/2:.1f}" '
+                     f'y="{plot_bot - h - 12:.1f}" fill="{INK}" font-size="18" text-anchor="middle">{peak:,}</text>')
+
+parts.append('</svg>')
+svg = "".join(parts)
+open(OUT, "w", encoding="utf-8").write(svg)
+print(f"wrote {OUT}: {W} x {H}, {len(svg)//1024} KB")
