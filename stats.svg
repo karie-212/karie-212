@@ -1,55 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="860" height="168" viewBox="0 0 860 168" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="156" viewBox="0 0 860 156" fill="none">
   <defs>
     <style>
       .mono {
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
       }
-      .title { font-size: 12px; fill: #8B949E; }
-      .label { font-size: 11px; fill: #8B949E; letter-spacing: 0.08em; }
-      .value { font-size: 30px; font-weight: 700; fill: #E6EDF3; }
-      .value-accent { font-size: 30px; font-weight: 700; fill: #F0F6FC; }
-      .sub { font-size: 11px; fill: #6E7681; }
-      .muted { font-size: 11px; fill: #6E7681; }
+      .cmd { font-size: 12px; fill: #8B949E; }
+      .meta { font-size: 11px; fill: #6E7681; }
+      .key { font-size: 12px; fill: #8B949E; }
+      .val { font-size: 13px; font-weight: 600; fill: #E6EDF3; }
+      .bar { font-size: 12px; fill: #C9D1D9; }
     </style>
   </defs>
 
-  <!-- Outer Terminal Card -->
-  <rect x="0.5" y="0.5" width="859" height="167" rx="4" fill="#161B22" stroke="#30363D" />
+  <!-- Card Background -->
+  <rect x="0.5" y="0.5" width="859" height="155" rx="4" fill="#161B22" stroke="#30363D" />
 
-  <!-- Top Bar -->
-  <rect x="1" y="1" width="858" height="32" rx="3" fill="#0D1117" />
-  <line x1="1" y1="33" x2="859" y2="33" stroke="#30363D" />
+  <!-- Header Line -->
+  <text x="20" y="28" class="mono cmd">$ journalctl -u github-streak --since "2025-12-14 .. 2026-12-17"</text>
+  <text x="840" y="28" text-anchor="end" class="mono meta">2026-12-17T20:08Z</text>
+  <line x1="20" y1="40" x2="840" y2="40" stroke="#21262D" />
 
-  <!-- Window Controls (Muted Dark-Gray) -->
-  <circle cx="18" cy="17" r="4" fill="#484F58" />
-  <circle cx="32" cy="17" r="4" fill="#484F58" />
-  <circle cx="46" cy="17" r="4" fill="#484F58" />
+  <!-- Left Log Block -->
+  <text x="20" y="66" class="mono key">current_streak</text>
+  <text x="170" y="66" class="mono val">= 3 days</text>
 
-  <text x="64" y="21" class="mono title">karie@github ~/stats --streak</text>
-  <text x="842" y="21" text-anchor="end" class="mono muted">2025-12-14 -> 2026-12-17</text>
+  <text x="20" y="92" class="mono key">longest_streak</text>
+  <text x="170" y="92" class="mono val">= 53 days</text>
 
-  <!-- Dividers -->
-  <line x1="215" y1="54" x2="215" y2="144" stroke="#21262D" />
-  <line x1="430" y1="54" x2="430" y2="144" stroke="#21262D" />
-  <line x1="645" y1="54" x2="645" y2="144" stroke="#21262D" />
+  <text x="20" y="118" class="mono key">contributions </text>
+  <text x="170" y="118" class="mono val">= 312</text>
 
-  <!-- Column 1: Total Contributions -->
-  <text x="107" y="72" text-anchor="middle" class="mono label">TOTAL</text>
-  <text x="107" y="112" text-anchor="middle" class="mono value">312</text>
-  <text x="107" y="136" text-anchor="middle" class="mono sub">contributions</text>
+  <!-- Vertical Divider -->
+  <line x1="430" y1="54" x2="430" y2="136" stroke="#21262D" />
 
-  <!-- Column 2: Current Streak -->
-  <text x="322" y="72" text-anchor="middle" class="mono label">CURRENT STREAK</text>
-  <text x="322" y="112" text-anchor="middle" class="mono value-accent">3d</text>
-  <text x="322" y="136" text-anchor="middle" class="mono sub">consecutive days</text>
+  <!-- Right Telemetry Block -->
+  <text x="454" y="66" class="mono key">active_days   </text>
+  <text x="604" y="66" class="mono val">= 123 days</text>
 
-  <!-- Column 3: Longest Streak -->
-  <text x="537" y="72" text-anchor="middle" class="mono label">LONGEST STREAK</text>
-  <text x="537" y="112" text-anchor="middle" class="mono value">53d</text>
-  <text x="537" y="136" text-anchor="middle" class="mono sub">personal best</text>
+  <text x="454" y="92" class="mono key">activity_map  </text>
+  <text x="604" y="92" class="mono bar">[###################-----]</text>
 
-  <!-- Column 4: Active Days -->
-  <text x="752" y="72" text-anchor="middle" class="mono label">ACTIVE DAYS</text>
-  <text x="752" y="112" text-anchor="middle" class="mono value">123</text>
-  <text x="752" y="136" text-anchor="middle" class="mono sub">updated 2026-12-17</text>
+  <text x="454" y="118" class="mono key">status        </text>
+  <text x="604" y="118" class="mono val">= active (karie-212)</text>
+
+  <!-- Footer Note -->
+  <text x="20" y="143" class="mono meta"># auto-generated from data/contributions.json</text>
 </svg>
