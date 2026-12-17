@@ -9,7 +9,7 @@
 <div>
   <h3><code>karie@github ~/stats --streak</code></h3>
   <div align="center">
-    <img src="https://streak-stats.demolab.com?user=karie-212&theme=github_dark&hide_border=true&background=0D1117&stroke=00FF9C&ring=00FF9C&fire=00E676&currStreakLabel=00FF9C&sideLabels=00FF9C&dates=8B949E" alt="Karie's GitHub streak stats" />
+    <img src="./stats.svg" width="860" alt="Karie's GitHub streak stats" />
   </div>
 </div>
 
