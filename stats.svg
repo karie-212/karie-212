@@ -1,50 +1,56 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="860" height="156" viewBox="0 0 860 156" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="168" viewBox="0 0 860 168" fill="none">
   <defs>
     <style>
       .mono {
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
       }
-      .lbl { font-size: 11px; fill: #8B949E; letter-spacing: 0.08em; }
-      .val { font-size: 28px; font-weight: 700; fill: #E6EDF3; }
+      .lbl { font-size: 11px; fill: #8B949E; letter-spacing: 0.06em; }
+      .lbl-green { font-size: 11px; font-weight: 600; fill: #3FB950; letter-spacing: 0.06em; }
+      .val { font-size: 26px; font-weight: 700; fill: #E6EDF3; }
+      .streak-val { font-size: 22px; font-weight: 700; fill: #F0F6FC; }
       .sub { font-size: 11px; fill: #6E7681; }
-      .streak-live {
-        fill: #F0F6FC;
-        animation: breathe 2.6s ease-in-out infinite;
+      .ring-track { stroke: #21262D; stroke-width: 4; }
+      .ring-arc {
+        stroke: #3FB950;
+        stroke-width: 4;
+        stroke-linecap: round;
+        stroke-dasharray: 175.93;
+        stroke-dashoffset: 154.82;
+        transform: rotate(-90deg);
+        transform-origin: 430px 76px;
+        animation: arcSweep 1.4s ease-out forwards, greenPulse 2.8s ease-in-out infinite 1.4s;
       }
-      .bar-fill {
-        fill: #8B949E;
-        animation: shimmer 3s ease-in-out infinite;
+      @keyframes arcSweep {
+        from { stroke-dashoffset: 175.93; }
+        to { stroke-dashoffset: 154.82; }
       }
-      @keyframes breathe {
-        0%, 100% { opacity: 0.65; }
-        50% { opacity: 1; }
-      }
-      @keyframes shimmer {
-        0%, 100% { opacity: 0.55; }
-        50% { opacity: 0.95; }
+      @keyframes greenPulse {
+        0%, 100% { stroke: #2EA043; opacity: 0.8; }
+        50% { stroke: #56D364; opacity: 1; }
       }
     </style>
   </defs>
 
-  <rect x="0.5" y="0.5" width="859" height="155" rx="6" fill="#161B22" stroke="#30363D" />
+  <rect x="0.5" y="0.5" width="859" height="167" rx="6" fill="#161B22" stroke="#30363D" />
 
-  <!-- 3 clean blocks -->
-  <line x1="286" y1="22" x2="286" y2="104" stroke="#21262D" />
-  <line x1="573" y1="22" x2="573" y2="104" stroke="#21262D" />
+  <!-- Dividers -->
+  <line x1="260" y1="26" x2="260" y2="142" stroke="#21262D" />
+  <line x1="600" y1="26" x2="600" y2="142" stroke="#21262D" />
 
-  <text x="143" y="42" text-anchor="middle" class="mono lbl">CURRENT STREAK</text>
-  <text x="143" y="78" text-anchor="middle" class="mono val streak-live">3d</text>
-  <text x="143" y="98" text-anchor="middle" class="mono sub">active run</text>
+  <!-- Left: Total Contributions -->
+  <text x="130" y="48" text-anchor="middle" class="mono lbl">TOTAL CONTRIBUTIONS</text>
+  <text x="130" y="92" text-anchor="middle" class="mono val">312</text>
+  <text x="130" y="122" text-anchor="middle" class="mono sub">123 active days</text>
 
-  <text x="430" y="42" text-anchor="middle" class="mono lbl">LONGEST STREAK</text>
-  <text x="430" y="78" text-anchor="middle" class="mono val">53d</text>
-  <text x="430" y="98" text-anchor="middle" class="mono sub">best run</text>
+  <!-- Center: Current Streak Ring -->
+  <circle cx="430" cy="76" r="28" class="ring-track" />
+  <circle cx="430" cy="76" r="28" class="ring-arc" />
+  <text x="430" y="83" text-anchor="middle" class="mono streak-val">3</text>
+  <text x="430" y="126" text-anchor="middle" class="mono lbl-green">CURRENT STREAK</text>
+  <text x="430" y="144" text-anchor="middle" class="mono sub">days in a row</text>
 
-  <text x="716" y="42" text-anchor="middle" class="mono lbl">CONTRIBUTIONS</text>
-  <text x="716" y="78" text-anchor="middle" class="mono val">312</text>
-  <text x="716" y="98" text-anchor="middle" class="mono sub">123d active</text>
-
-  <!-- Minimal streak-to-best progress track -->
-  <rect x="40" y="122" width="780" height="6" rx="3" fill="#21262D" />
-  <rect x="40" y="122" width="44" height="6" rx="3" class="bar-fill" />
+  <!-- Right: Longest Streak -->
+  <text x="730" y="48" text-anchor="middle" class="mono lbl">LONGEST STREAK</text>
+  <text x="730" y="92" text-anchor="middle" class="mono val">53 days</text>
+  <text x="730" y="122" text-anchor="middle" class="mono sub">personal record</text>
 </svg>
