@@ -65,63 +65,71 @@ def compute_metrics(days: list[tuple[str, int]]) -> dict:
 
 
 def build_svg(m: dict) -> str:
-    curr = f"{m['current']}d"
-    best = f"{m['longest']}d"
-    total = f"{m['total']:,}"
-    active = f"{m['active']}d"
+    curr_num = str(m["current"])
+    best_str = f"{m['longest']} days"
+    total_str = f"{m['total']:,}"
+    active_str = f"{m['active']} active days"
 
+    # Vòng tròn bán kính 28 -> chu vi ~ 175.93
+    circumference = 175.93
     ratio = min(1.0, m["current"] / max(m["longest"], 1)) if m["longest"] > 0 else 0.0
-    bar_w = max(24, int(round(ratio * 780)))
+    target_offset = circumference * (1.0 - max(0.12, ratio)) if m["current"] > 0 else circumference
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="860" height="156" viewBox="0 0 860 156" fill="none">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="860" height="168" viewBox="0 0 860 168" fill="none">
   <defs>
     <style>
       .mono {{
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
       }}
-      .lbl {{ font-size: 11px; fill: #8B949E; letter-spacing: 0.08em; }}
-      .val {{ font-size: 28px; font-weight: 700; fill: #E6EDF3; }}
+      .lbl {{ font-size: 11px; fill: #8B949E; letter-spacing: 0.06em; }}
+      .lbl-green {{ font-size: 11px; font-weight: 600; fill: #3FB950; letter-spacing: 0.06em; }}
+      .val {{ font-size: 26px; font-weight: 700; fill: #E6EDF3; }}
+      .streak-val {{ font-size: 22px; font-weight: 700; fill: #F0F6FC; }}
       .sub {{ font-size: 11px; fill: #6E7681; }}
-      .streak-live {{
-        fill: #F0F6FC;
-        animation: breathe 2.6s ease-in-out infinite;
+      .ring-track {{ stroke: #21262D; stroke-width: 4; }}
+      .ring-arc {{
+        stroke: #3FB950;
+        stroke-width: 4;
+        stroke-linecap: round;
+        stroke-dasharray: {circumference:.2f};
+        stroke-dashoffset: {target_offset:.2f};
+        transform: rotate(-90deg);
+        transform-origin: 430px 76px;
+        animation: arcSweep 1.4s ease-out forwards, greenPulse 2.8s ease-in-out infinite 1.4s;
       }}
-      .bar-fill {{
-        fill: #8B949E;
-        animation: shimmer 3s ease-in-out infinite;
+      @keyframes arcSweep {{
+        from {{ stroke-dashoffset: {circumference:.2f}; }}
+        to {{ stroke-dashoffset: {target_offset:.2f}; }}
       }}
-      @keyframes breathe {{
-        0%, 100% {{ opacity: 0.65; }}
-        50% {{ opacity: 1; }}
-      }}
-      @keyframes shimmer {{
-        0%, 100% {{ opacity: 0.55; }}
-        50% {{ opacity: 0.95; }}
+      @keyframes greenPulse {{
+        0%, 100% {{ stroke: #2EA043; opacity: 0.8; }}
+        50% {{ stroke: #56D364; opacity: 1; }}
       }}
     </style>
   </defs>
 
-  <rect x="0.5" y="0.5" width="859" height="155" rx="6" fill="#161B22" stroke="#30363D" />
+  <rect x="0.5" y="0.5" width="859" height="167" rx="6" fill="#161B22" stroke="#30363D" />
 
-  <!-- 3 clean blocks -->
-  <line x1="286" y1="22" x2="286" y2="104" stroke="#21262D" />
-  <line x1="573" y1="22" x2="573" y2="104" stroke="#21262D" />
+  <!-- Dividers -->
+  <line x1="260" y1="26" x2="260" y2="142" stroke="#21262D" />
+  <line x1="600" y1="26" x2="600" y2="142" stroke="#21262D" />
 
-  <text x="143" y="42" text-anchor="middle" class="mono lbl">CURRENT STREAK</text>
-  <text x="143" y="78" text-anchor="middle" class="mono val streak-live">{curr}</text>
-  <text x="143" y="98" text-anchor="middle" class="mono sub">active run</text>
+  <!-- Left: Total Contributions -->
+  <text x="130" y="48" text-anchor="middle" class="mono lbl">TOTAL CONTRIBUTIONS</text>
+  <text x="130" y="92" text-anchor="middle" class="mono val">{total_str}</text>
+  <text x="130" y="122" text-anchor="middle" class="mono sub">{active_str}</text>
 
-  <text x="430" y="42" text-anchor="middle" class="mono lbl">LONGEST STREAK</text>
-  <text x="430" y="78" text-anchor="middle" class="mono val">{best}</text>
-  <text x="430" y="98" text-anchor="middle" class="mono sub">best run</text>
+  <!-- Center: Current Streak Ring -->
+  <circle cx="430" cy="76" r="28" class="ring-track" />
+  <circle cx="430" cy="76" r="28" class="ring-arc" />
+  <text x="430" y="83" text-anchor="middle" class="mono streak-val">{curr_num}</text>
+  <text x="430" y="126" text-anchor="middle" class="mono lbl-green">CURRENT STREAK</text>
+  <text x="430" y="144" text-anchor="middle" class="mono sub">days in a row</text>
 
-  <text x="716" y="42" text-anchor="middle" class="mono lbl">CONTRIBUTIONS</text>
-  <text x="716" y="78" text-anchor="middle" class="mono val">{total}</text>
-  <text x="716" y="98" text-anchor="middle" class="mono sub">{active} active</text>
-
-  <!-- Minimal streak-to-best progress track -->
-  <rect x="40" y="122" width="780" height="6" rx="3" fill="#21262D" />
-  <rect x="40" y="122" width="{bar_w}" height="6" rx="3" class="bar-fill" />
+  <!-- Right: Longest Streak -->
+  <text x="730" y="48" text-anchor="middle" class="mono lbl">LONGEST STREAK</text>
+  <text x="730" y="92" text-anchor="middle" class="mono val">{best_str}</text>
+  <text x="730" y="122" text-anchor="middle" class="mono sub">personal record</text>
 </svg>
 """
 
