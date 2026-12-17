@@ -7,6 +7,15 @@ Currently looking for a **backend developer internship**.
   <img src="https://streak-stats.demolab.com?user=karie-212&theme=github_dark&hide_border=true&background=0D1117&stroke=00FF9C&ring=00FF9C&fire=00E676&currStreakLabel=00FF9C&sideLabels=00FF9C&dates=8B949E" />
 </p>
 
+## Contributions
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/karie-212/karie-212/output/github-snake-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/karie-212/karie-212/output/github-snake.svg" />
+    <img alt="GitHub contribution snake" src="https://raw.githubusercontent.com/karie-212/karie-212/output/github-snake-dark.svg" />
+  </picture>
+</p>
+
 ## Socials
 <p align="left">
   <a href="https://github.com/karie-212"><img src="https://img.shields.io/badge/GitHub-181717?style=flat&logo=github&logoColor=white"/></a>
