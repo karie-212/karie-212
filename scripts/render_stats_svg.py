@@ -118,25 +118,19 @@ def build_svg(m: dict) -> str:
     </style>
   </defs>
 
-  <!-- Base Dark-Gray Canvas -->
   <rect x="0" y="0" width="860" height="176" rx="4" fill="#161B22" stroke="#30363D" />
-
-  <!-- Animated Scan Beam -->
   <rect x="24" y="8" width="68" height="2" rx="1" fill="#8B949E" class="scan" />
 
-  <!-- Top ASCII Header -->
   <text x="24" y="30" class="mono hdr">$ ./streak.sh --compact</text>
   <text x="836" y="30" text-anchor="end" class="mono wave2">~ ~ ~ LIVE ~ ~ ~</text>
 
-  <!-- Left Column: ASCII Box (Streak & Total) -->
   <text x="24" y="56" class="mono frame">{top_box}</text>
-  <text x="24" y="76" class="mono frame">|  <tspan class="lbl">streak.now</tspan>   <tspan class="num pulse">{curr:&gt;6}</tspan>        |</text>
-  <text x="24" y="96" class="mono frame">|  <tspan class="lbl">streak.max</tspan>   <tspan class="num">{best:&gt;6}</tspan>        |</text>
-  <text x="24" y="116" class="mono frame">|  <tspan class="lbl">commits.sum</tspan>  <tspan class="num">{total:&gt;6}</tspan>        |</text>
-  <text x="24" y="136" class="mono frame">|  <tspan class="lbl">active.days</tspan>  <tspan class="num">{active:&gt;6}</tspan>        |</text>
+  <text x="24" y="76" class="mono frame">|  <tspan class="lbl">streak.now</tspan>   <tspan class="num pulse">{curr:>6}</tspan>        |</text>
+  <text x="24" y="96" class="mono frame">|  <tspan class="lbl">streak.max</tspan>   <tspan class="num">{best:>6}</tspan>        |</text>
+  <text x="24" y="116" class="mono frame">|  <tspan class="lbl">commits.sum</tspan>  <tspan class="num">{total:>6}</tspan>        |</text>
+  <text x="24" y="136" class="mono frame">|  <tspan class="lbl">active.days</tspan>  <tspan class="num">{active:>6}</tspan>        |</text>
   <text x="24" y="156" class="mono frame">{top_box}</text>
 
-  <!-- Right Column: ASCII Telemetry Box + Animated Signal -->
   <text x="438" y="56" class="mono frame">{mid_box}</text>
   <text x="438" y="76" class="mono frame">|  <tspan class="lbl">daemon</tspan>   : <tspan class="pulse">RUNNING</tspan>               |</text>
   <text x="438" y="96" class="mono frame">|  <tspan class="lbl">signal</tspan>   : <tspan class="wave1">_/\_/\_/\_/\_/\_/\_/\</tspan>  |</text>
