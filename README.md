@@ -9,7 +9,7 @@
 <div>
   <h3><code>karie@github ~/stats --streak</code></h3>
   <div align="center">
-    <img src="./stats.svg" width="860" alt="Karie's GitHub streak stats" />
+    <img src="stats.svg" width="630" alt="contribution stats" />
   </div>
 </div>
 
