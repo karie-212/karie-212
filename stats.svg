@@ -8,7 +8,7 @@
       .lbl-green { font-size: 11px; font-weight: 600; fill: #3FB950; letter-spacing: 0.06em; }
       .val { font-size: 26px; font-weight: 700; fill: #E6EDF3; }
       .streak-val { font-size: 22px; font-weight: 700; fill: #F0F6FC; }
-      .sub { font-size: 11px; fill: #6E7681; } 
+      .sub { font-size: 11px; fill: #6E7681; }
 
       .enter-1 {
         opacity: 0;
