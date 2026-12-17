@@ -1,5 +1,4 @@
 import json
-from datetime import datetime
 from pathlib import Path
 
 DATA_PATH = Path("data/contributions.json")
@@ -34,13 +33,7 @@ def load_days(path: Path) -> list[tuple[str, int]]:
 
 def compute_metrics(days: list[tuple[str, int]]) -> dict:
     if not days:
-        return {
-            "total": 0,
-            "current": 0,
-            "longest": 0,
-            "active": 0,
-            "span": "n/a",
-        }
+        return {"total": 0, "current": 0, "longest": 0, "active": 0}
 
     total = sum(c for _, c in days)
     active = sum(1 for _, c in days if c > 0)
@@ -68,71 +61,88 @@ def compute_metrics(days: list[tuple[str, int]]) -> dict:
         "current": current,
         "longest": longest,
         "active": active,
-        "span": f"{days[0][0]} .. {days[-1][0]}",
     }
 
 
 def build_svg(m: dict) -> str:
-    now_str = datetime.utcnow().strftime("%Y-%m-%dT%H:%MZ")
-    total_str = f"{m['total']:,}"
-    curr_str = f"{m['current']} days"
-    best_str = f"{m['longest']} days"
-    active_str = f"{m['active']} days"
-    span_str = m["span"]
+    curr = f"{m['current']}d"
+    best = f"{m['longest']}d"
+    total = f"{m['total']:,}"
+    active = f"{m['active']}d"
 
-    # Thanh tỷ lệ active / tổng ngày theo dõi (max 24 ô)
-    bar_total = 24
-    ratio = (m["active"] / max(m["active"] + 30, 1)) if m["active"] > 0 else 0
-    filled = max(1, min(bar_total, round(ratio * bar_total))) if m["active"] > 0 else 0
-    bar_blocks = ("#" * filled) + ("-" * (bar_total - filled))
+    top_box = "+----------------------------------+"
+    mid_box = "+---------------------------------------+"
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="860" height="156" viewBox="0 0 860 156" fill="none">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="860" height="176" viewBox="0 0 860 176" fill="none">
   <defs>
     <style>
       .mono {{
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
       }}
-      .cmd {{ font-size: 12px; fill: #8B949E; }}
-      .meta {{ font-size: 11px; fill: #6E7681; }}
-      .key {{ font-size: 12px; fill: #8B949E; }}
-      .val {{ font-size: 13px; font-weight: 600; fill: #E6EDF3; }}
-      .bar {{ font-size: 12px; fill: #C9D1D9; }}
+      .frame {{ font-size: 13px; fill: #30363D; }}
+      .hdr {{ font-size: 12px; fill: #8B949E; }}
+      .lbl {{ font-size: 12px; fill: #8B949E; }}
+      .num {{ font-size: 16px; font-weight: 700; fill: #E6EDF3; }}
+      .pulse {{
+        fill: #E6EDF3;
+        animation: pulseGlow 2.4s ease-in-out infinite;
+      }}
+      .scan {{
+        animation: scanMove 3.2s linear infinite;
+      }}
+      .wave1 {{
+        fill: #8B949E;
+        animation: waveShiftA 1.8s ease-in-out infinite;
+      }}
+      .wave2 {{
+        fill: #C9D1D9;
+        animation: waveShiftB 1.8s ease-in-out infinite;
+      }}
+      @keyframes pulseGlow {{
+        0%, 100% {{ opacity: 0.55; }}
+        50% {{ opacity: 1; }}
+      }}
+      @keyframes scanMove {{
+        0% {{ transform: translateX(0px); opacity: 0.15; }}
+        50% {{ opacity: 0.9; }}
+        100% {{ transform: translateX(220px); opacity: 0.15; }}
+      }}
+      @keyframes waveShiftA {{
+        0%, 100% {{ opacity: 0.35; }}
+        50% {{ opacity: 0.95; }}
+      }}
+      @keyframes waveShiftB {{
+        0%, 100% {{ opacity: 0.95; }}
+        50% {{ opacity: 0.35; }}
+      }}
     </style>
   </defs>
 
-  <!-- Card Background -->
-  <rect x="0.5" y="0.5" width="859" height="155" rx="4" fill="#161B22" stroke="#30363D" />
+  <!-- Base Dark-Gray Canvas -->
+  <rect x="0" y="0" width="860" height="176" rx="4" fill="#161B22" stroke="#30363D" />
 
-  <!-- Header Line -->
-  <text x="20" y="28" class="mono cmd">$ journalctl -u github-streak --since "{span_str}"</text>
-  <text x="840" y="28" text-anchor="end" class="mono meta">{now_str}</text>
-  <line x1="20" y1="40" x2="840" y2="40" stroke="#21262D" />
+  <!-- Animated Scan Beam -->
+  <rect x="24" y="8" width="68" height="2" rx="1" fill="#8B949E" class="scan" />
 
-  <!-- Left Log Block -->
-  <text x="20" y="66" class="mono key">current_streak</text>
-  <text x="170" y="66" class="mono val">= {curr_str}</text>
+  <!-- Top ASCII Header -->
+  <text x="24" y="30" class="mono hdr">$ ./streak.sh --compact</text>
+  <text x="836" y="30" text-anchor="end" class="mono wave2">~ ~ ~ LIVE ~ ~ ~</text>
 
-  <text x="20" y="92" class="mono key">longest_streak</text>
-  <text x="170" y="92" class="mono val">= {best_str}</text>
+  <!-- Left Column: ASCII Box (Streak & Total) -->
+  <text x="24" y="56" class="mono frame">{top_box}</text>
+  <text x="24" y="76" class="mono frame">|  <tspan class="lbl">streak.now</tspan>   <tspan class="num pulse">{curr:&gt;6}</tspan>        |</text>
+  <text x="24" y="96" class="mono frame">|  <tspan class="lbl">streak.max</tspan>   <tspan class="num">{best:&gt;6}</tspan>        |</text>
+  <text x="24" y="116" class="mono frame">|  <tspan class="lbl">commits.sum</tspan>  <tspan class="num">{total:&gt;6}</tspan>        |</text>
+  <text x="24" y="136" class="mono frame">|  <tspan class="lbl">active.days</tspan>  <tspan class="num">{active:&gt;6}</tspan>        |</text>
+  <text x="24" y="156" class="mono frame">{top_box}</text>
 
-  <text x="20" y="118" class="mono key">contributions </text>
-  <text x="170" y="118" class="mono val">= {total_str}</text>
-
-  <!-- Vertical Divider -->
-  <line x1="430" y1="54" x2="430" y2="136" stroke="#21262D" />
-
-  <!-- Right Telemetry Block -->
-  <text x="454" y="66" class="mono key">active_days   </text>
-  <text x="604" y="66" class="mono val">= {active_str}</text>
-
-  <text x="454" y="92" class="mono key">activity_map  </text>
-  <text x="604" y="92" class="mono bar">[{bar_blocks}]</text>
-
-  <text x="454" y="118" class="mono key">status        </text>
-  <text x="604" y="118" class="mono val">= active (karie-212)</text>
-
-  <!-- Footer Note -->
-  <text x="20" y="143" class="mono meta"># auto-generated from data/contributions.json</text>
+  <!-- Right Column: ASCII Telemetry Box + Animated Signal -->
+  <text x="438" y="56" class="mono frame">{mid_box}</text>
+  <text x="438" y="76" class="mono frame">|  <tspan class="lbl">daemon</tspan>   : <tspan class="pulse">RUNNING</tspan>               |</text>
+  <text x="438" y="96" class="mono frame">|  <tspan class="lbl">signal</tspan>   : <tspan class="wave1">_/\_/\_/\_/\_/\_/\_/\</tspan>  |</text>
+  <text x="438" y="116" class="mono frame">|  <tspan class="lbl">cadence</tspan>  : <tspan class="wave2"># # # # # . . . . . .</tspan>  |</text>
+  <text x="438" y="136" class="mono frame">|  <tspan class="lbl">target</tspan>   : <tspan class="lbl">karie-212</tspan>             |</text>
+  <text x="438" y="156" class="mono frame">{mid_box}</text>
 </svg>
 """
 
