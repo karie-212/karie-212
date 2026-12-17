@@ -27,7 +27,8 @@ INK = "#e6edf3"
 GREEN = "#39d353"
 BAR = "#26a641"
 
-W, H = 840, 660                      # lower H = shorter chart
+W, H = 840, 660                      # design units; lower H = shorter chart
+SCALE = 0.75                         # displayed size = W*SCALE x H*SCALE (smaller = smaller card)
 PAD = 20
 TITLEBAR_H = 30
 COLS = 3
@@ -71,7 +72,8 @@ def fmt(v, like):
 
 
 parts = [
-    f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
+    f'<svg xmlns="http://www.w3.org/2000/svg" width="{round(W * SCALE)}" height="{round(H * SCALE)}" '
+    f'viewBox="0 0 {W} {H}" '
     f'font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">',
     '<style>'
     f'.t{{opacity:0;animation:in {SLIDE_DUR}s ease-out both}}'
@@ -158,4 +160,4 @@ for i, m in enumerate(monthly):
 parts.append('</svg>')
 svg = "".join(parts)
 open(OUT, "w", encoding="utf-8").write(svg)
-print(f"wrote {OUT}: {W} x {H}, {len(svg)//1024} KB")
+print(f"wrote {OUT}: {round(W*SCALE)} x {round(H*SCALE)}, {len(svg)//1024} KB")
