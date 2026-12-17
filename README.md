@@ -7,16 +7,16 @@
 </div>
 
 <div>
-  <h3><code>karie@github ~/stats --streak</code></h3>
+  <h3><code>karie@github ~/contributions</code></h3>
   <div align="center">
-    <img src="stats.svg" width="630" alt="contribution stats" />
+    <img src="./contrib-heatmap.svg" width="860" alt="Karie's GitHub contribution graph" />
   </div>
 </div>
 
 <div>
-  <h3><code>karie@github ~/contributions</code></h3>
+  <h3><code>karie@github ~/stats --streak</code></h3>
   <div align="center">
-    <img src="./contrib-heatmap.svg" width="860" alt="Karie's GitHub contribution graph" />
+    <img src="stats.svg" width="630" alt="contribution stats" />
   </div>
 </div>
 
