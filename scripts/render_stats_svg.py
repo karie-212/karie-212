@@ -3,7 +3,7 @@
 Render a minimal streak card from data/contributions.json as a terminal-window
 SVG: three number tiles (no captions) and a large monthly-contributions bar chart.
 
-Canvas is 840 x 880 so it lines up with the portrait SVG side by side.
+Canvas is 840 x 640; change H below to make the card taller or shorter.
 Count-up is a stack of pre-rendered frames toggled with SMIL <set>, since GitHub
 runs SMIL/CSS inside <img> SVGs but never JS.
 
@@ -27,7 +27,7 @@ INK = "#e6edf3"
 GREEN = "#39d353"
 BAR = "#26a641"
 
-W, H = 840, 880
+W, H = 840, 640                      # lower H = shorter chart (was 880)
 PAD = 20
 TITLEBAR_H = 30
 COLS = 3
@@ -79,8 +79,6 @@ parts = [
 ]
 for i, dot in enumerate(["#ff5f56", "#ffbd2e", "#27c93f"]):
     parts.append(f'<circle cx="{PAD + i*16}" cy="{TITLEBAR_H/2}" r="5" fill="{dot}"/>')
-parts.append(f'<text x="{W/2}" y="{TITLEBAR_H/2 + 4}" fill="{MUTED}" font-size="12" '
-             f'text-anchor="middle">karie@github: ~$ ./stats.sh</text>')
 
 # ---- number tiles (label + number only) ------------------------------------
 for i, (label, value, suffix, accent) in enumerate(tiles):
