@@ -26,7 +26,7 @@
     <a href="https://github.com/karie-212"><img src="https://img.shields.io/badge/GitHub-@karie--212-181717?style=flat&logo=github&logoColor=white" alt="GitHub @karie-212" /></a>
     <a href="mailto:thaikiet519@gmail.com"><img src="https://img.shields.io/badge/Gmail-thaikiet519%40gmail.com-D14836?style=flat&logo=gmail&logoColor=white" alt="Gmail thaikiet519@gmail.com" /></a>
     <a href="https://www.tiktok.com/@kariebel"><img src="https://img.shields.io/badge/TikTok-@kariebel-000000?style=flat&logo=tiktok&logoColor=white" alt="TikTok @kariebel" /></a>
-    <a href="https://www.linkedin.com/in/tranthaikiet"><img src="https://img.shields.io/badge/LinkedIn-your--handle-0A66C2?style=flat&logo=linkedin&logoColor=white" alt="LinkedIn your-handle" /></a>
+    <a href="https://www.linkedin.com/in/tranthaikiet"><img src="https://img.shields.io/badge/LinkedIn-your--handle-0A66C2?style=flat&logo=linkedin&logoColor=white" alt="LinkedIn tranthaikiet" /></a>
   </div>
 </div>
 
