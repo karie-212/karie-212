@@ -13,12 +13,12 @@
   </div>
 </div>
 
-<div>
+<!-- <div>
   <h3><code>karie@github ~/stats --streak</code></h3>
   <div align="center">
     <img src="stats.svg" width="860" alt="contribution stats" />
   </div>
-</div>
+</div> -->
 
 <div>
   <h3><code>karie@github ~/socials</code></h3>
